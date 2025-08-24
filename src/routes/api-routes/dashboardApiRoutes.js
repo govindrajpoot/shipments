@@ -38,10 +38,13 @@ export const addNewCustomerApi = (payload) =>
   API.post(`customers/add  `, payload);
 export const newCustomerListApi = (payload) =>
   API.post(`customers/add`, payload);
-export const getCustomerDetailApi = () =>
-  API.get(`customers/68a078dce66d517ad14520cb`);
-export const updateCustomerApi = (payload) =>
-  API.put(`customers/68a078dce66d517ad14520cb`, payload);
+export const getCustomerDetailApi = (editId) =>
+  API.get(`customers/${editId}`);
+export const updateCustomerApi = (payload, editId) =>
+  API.put(`customers/${editId}`, payload);
+
+export const getCustomerListApi = (searchTerm) =>
+  API.get(`customers/all/list?search=${searchTerm}`);
 
 //Order api
 export const addNewOrderAPI = (payload) => API.post(`orders`, payload);
@@ -50,4 +53,4 @@ export const updateOrderAPI = (payload) =>
 export const customersDropdownApi = (payload) => API.get(`customers`);
 export const getOrderDetailByIdAPI = (payload) =>
   API.get(`orders/${payload?.id}`);
-export const ordersListAPI = () => API.get(`orders`);
+export const ordersListAPI = (searchTerm) => API.get(`orders?search=${""}`);

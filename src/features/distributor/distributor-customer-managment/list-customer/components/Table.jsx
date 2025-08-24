@@ -4,72 +4,66 @@ import { Column } from "primereact/column";
 import EditIcon from "@mui/icons-material/Edit";
 import IconButton from "@mui/material/IconButton";
 
-export default function CustomerTable({ setEdit, setOpen }) {
+export default function CustomerTable({ setEdit, setOpen, customerList, loading, setEditId }) {
   const [expandedRows, setExpandedRows] = useState({});
 
-  const customers = [
-    {
-      name: "John Doe",
-      phone: "9876543210",
-      email: "john@example.com",
-      primaryAddress: "123 Main Street, Mumbai, MH, 400001",
-      additionalAddresses: [
-        "Office - 456 Business Rd, Pune, MH, 411001",
-        "Warehouse - 789 Supply St, Nashik, MH, 422001",
-        "Branch - 21 New St, Nagpur, MH, 440001",
-      ],
-    },
-  ];
+  // Handles edit for primary or additional address
+  const handleEditAddress = (rowId, isPrimary, addrIndex = null) => {
+    const row = customerList.find((c) => c.id === rowId);
+    const addresses = row.addresses;
 
-  const handleEditAddress = (rowIndex, isPrimary, addrIndex = null) => {
-    const currentAddress = isPrimary
-      ? customers[rowIndex].primaryAddress
-      : customers[rowIndex].additionalAddresses[addrIndex];
+    const targetAddr = isPrimary
+      ? addresses.find((addr) => addr.primary)
+      : addresses[addrIndex];
 
-    const newAddress = prompt("Enter new address:", currentAddress);
+    const newAddress = prompt("Enter new address:", targetAddr?.fullAddress);
 
     if (newAddress) {
       if (isPrimary) {
-        customers[rowIndex].primaryAddress = newAddress;
+        targetAddr.fullAddress = newAddress;
       } else {
-        customers[rowIndex].additionalAddresses[addrIndex] = newAddress;
+        row.addresses[addrIndex].fullAddress = newAddress;
       }
+      // Ideally trigger parent update here with setCustomerList
     }
   };
 
-  const toggleShowAll = (rowIndex) => {
+  const toggleShowAll = (rowId) => {
     setExpandedRows((prev) => ({
       ...prev,
-      [rowIndex]: !prev[rowIndex],
+      [rowId]: !prev[rowId],
     }));
   };
 
-  const primaryAddressTemplate = (rowData, { rowIndex }) => {
+  const primaryAddressTemplate = (rowData) => {
+    const primaryAddress = rowData.addresses.find((addr) => addr.primary);
     return (
       <div style={{ display: "flex", alignItems: "center" }}>
-        <span style={{ flex: 1 }}>{rowData.primaryAddress}</span>
-        <IconButton
+        <span style={{ flex: 1 }}>{primaryAddress?.fullAddress}</span>
+        {/* <IconButton
           size="small"
           color="primary"
-          onClick={() => handleEditAddress(rowIndex, true)}
+          onClick={() => handleEditAddress(rowData.id, true)}
         >
           <EditIcon fontSize="small" />
-        </IconButton>
+        </IconButton> */}
       </div>
     );
   };
 
-  const additionalAddressTemplate = (rowData, { rowIndex }) => {
-    const isExpanded = expandedRows[rowIndex];
+  const additionalAddressTemplate = (rowData) => {
+    const isExpanded = expandedRows[rowData.id] || false;
+    const additionalAddresses = rowData.addresses.filter((a) => !a.primary);
+
     const addressesToShow = isExpanded
-      ? rowData.additionalAddresses
-      : rowData.additionalAddresses.slice(0, 1);
+      ? additionalAddresses
+      : additionalAddresses.slice(0, 1);
 
     return (
       <div>
         {addressesToShow.map((address, index) => (
           <div
-            key={index}
+            key={address.id || index}
             style={{
               display: "flex",
               justifyContent: "space-between",
@@ -77,36 +71,38 @@ export default function CustomerTable({ setEdit, setOpen }) {
               marginBottom: "4px",
             }}
           >
-            <span>{address}</span>
-            <IconButton
+            <span>{address?.fullAddress}</span>
+            {/* <IconButton
               size="small"
               color="primary"
-              onClick={() => handleEditAddress(rowIndex, false, index)}
+              onClick={() => handleEditAddress(rowData.id, false, index)}
             >
               <EditIcon fontSize="small" />
-            </IconButton>
+            </IconButton> */}
           </div>
         ))}
 
-        {rowData.additionalAddresses.length > 1 && (
-          <p
+        {additionalAddresses.length > 1 && (
+          <span
             style={{
               color: "#1976d2",
               cursor: "pointer",
               fontSize: "0.85rem",
-              margin: 0,
+              display: "inline-block",
             }}
-            onClick={() => toggleShowAll(rowIndex)}
+            onClick={() => toggleShowAll(rowData.id)}
           >
             {!isExpanded
-              ? `${rowData.additionalAddresses.length - 1} More Address...`
+              ? `Show ${additionalAddresses.length - 1} More`
               : "Show Less"}
-          </p>
+          </span>
         )}
       </div>
     );
   };
+
   const actionBodyTemplate = (rowData) => {
+    console.log("rowData", rowData);
     return (
       <IconButton
         size="small"
@@ -115,6 +111,7 @@ export default function CustomerTable({ setEdit, setOpen }) {
         onClick={() => {
           setEdit(true);
           setOpen(true);
+          setEditId(rowData?.id);
         }}
       >
         <EditIcon fontSize="small" />
@@ -124,24 +121,28 @@ export default function CustomerTable({ setEdit, setOpen }) {
 
   return (
     <DataTable
-      value={customers}
+      key={JSON.stringify(expandedRows)}
+      value={customerList}
       paginator
       rows={10}
       className="table-sm border bordered-table"
       style={{ minHeight: "43rem" }}
       responsiveLayout="scroll"
+      loading={loading}
+      // 🔥 Key trick: force re-render when expandedRows changes
+      rowClassName={(rowData) => (expandedRows[rowData.id] ? "expanded" : "")}
     >
       <Column field="name" header="Name" />
       <Column field="phone" header="Phone" />
       <Column field="email" header="Email" />
       <Column
         header="Primary Address"
-        body={primaryAddressTemplate}
+        body={(rowData) => primaryAddressTemplate(rowData)}
         style={{ width: "30%" }}
       />
       <Column
         header="Additional Addresses"
-        body={additionalAddressTemplate}
+        body={(rowData) => additionalAddressTemplate(rowData)}
         style={{ width: "30%" }}
       />
       <Column

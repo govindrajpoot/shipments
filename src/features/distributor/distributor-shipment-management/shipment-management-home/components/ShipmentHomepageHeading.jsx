@@ -14,7 +14,7 @@ function ShipmentHomepageHeading() {
           </p>
         </div>
 
-        <div className="mb-24">
+        {/* <div className="mb-24">
           <Button
             className="primary-button"
             variant="contained"
@@ -22,7 +22,7 @@ function ShipmentHomepageHeading() {
             Add New Order
           </Button>
    
-        </div>
+        </div> */}
       </div>
     </div>
   );

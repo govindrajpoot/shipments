@@ -21,13 +21,13 @@ const ToastProvider = ({ children }) => {
       summary: severity.toUpperCase(),
       detail: message || "Something went wrong!",
       life: 3000,
-      
+
     });
   };
 
   return (
     <ToastContext.Provider value={showToast}>
-      <Toast ref={toastRef} />
+      <Toast ref={toastRef} style={{ zIndex: 9999 }} />
       {children}
     </ToastContext.Provider>
   );

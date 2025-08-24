@@ -10,21 +10,13 @@ import {
 } from "@/routes/api-routes/dashboardApiRoutes";
 import { useToast } from "@/hooks/useToast";
 
-export default function AddCustomer({ open, handleCLose, edit }) {
+export default function AddCustomer({ open, handleCLose, edit, editId, listCustomerApi }) {
   const showToast = useToast();
   const initialValues = {
     name: "",
     phone: "",
     email: "",
-    address: [
-      {
-        addressLine: "",
-        city: "",
-        state: "",
-        pinCode: "",
-        primary: false,
-      },
-    ],
+    address: [],
   };
 
   const addressInitial = {
@@ -58,14 +50,20 @@ export default function AddCustomer({ open, handleCLose, edit }) {
         alert("Please select a primary address");
         return;
       }
-
-      addCustomerApi(values);
+      const updatedValues = {
+        ...formik.values,
+        address: formik.values.address.map((addr, index) => ({
+          ...addr,
+          primary: index === primaryIndex,
+        })),
+      };
+      addCustomerApi(updatedValues);
     },
   });
 
-  const getCustomerDetail = async () => {
+  const getCustomerDetail = async (editId) => {
     try {
-      const res = await getCustomerDetailApi();
+      const res = await getCustomerDetailApi(editId);
 
       const apiRes = res?.data;
 
@@ -75,15 +73,18 @@ export default function AddCustomer({ open, handleCLose, edit }) {
         email: apiRes?.customer?.email || "",
         id: apiRes?.customer?._id || "",
         address:
-          apiRes?.addresses?.map((addr) => ({
+          apiRes?.addresses?.map((addr, index) => ({
             addressLine: addr?.addressName || "",
             city: addr?.city || "",
             state: addr?.state || "",
             pinCode: addr?.pinCode || "",
             primary: addr?.isPrimary || false,
             id: addr?._id,
-          })) || [],
+          }
+          )) || [],
       };
+      const primaryIndex = apiRes?.addresses?.findIndex((addr) => addr?.isPrimary);
+      setPrimaryIndex(primaryIndex);
 
       formik?.setValues(mappedCustomer);
     } catch (err) {
@@ -97,11 +98,17 @@ export default function AddCustomer({ open, handleCLose, edit }) {
     try {
       !edit
         ? (response = await addNewCustomerApi(data))
-        : (response = await updateCustomerApi(data));
-      showToast("200", "Customer Added Successfully");
+        : (response = await updateCustomerApi(data, editId));
+      listCustomerApi()
+      showToast("200", "Customer Update Successfully");
       handleCLose();
     } catch (error) {
-      showToast("500", "Failed to Add Server Error");
+      if (error?.response?.data?.message) {
+        showToast("400", error?.response?.data?.message);
+      }
+      else {
+        showToast("500", "Failed to Add Server Error");
+      }
     } finally {
       setLoading(false);
     }
@@ -160,10 +167,18 @@ export default function AddCustomer({ open, handleCLose, edit }) {
     }));
   };
   useEffect(() => {
-    if (edit) {
-      getCustomerDetail();
+    if (editId) {
+      getCustomerDetail(editId);
     }
-  }, [edit]);
+  }, [editId]);
+  useEffect(() => {
+    if (!open) {
+      setIsEdit(false);
+      setCurrentAddress(addressInitial);
+      setPrimaryIndex(null);
+      formik.resetForm();
+    }
+  }, [open]);
 
   return (
     <AddCustomerForm
@@ -181,6 +196,7 @@ export default function AddCustomer({ open, handleCLose, edit }) {
       isEdit={isEdit}
       loading={loading}
       edit={edit}
+      getCustomerDetail={getCustomerDetail}
     />
   );
 }

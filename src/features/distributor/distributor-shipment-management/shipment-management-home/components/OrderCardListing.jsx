@@ -1,65 +1,7 @@
 import React, { useState } from "react";
 import { HiOutlineCube } from "react-icons/hi2";
 
-function OrderCardListing() {
-  const [selectedId, setSelectedId] = useState(null);
-
-  const dummyOrders = [
-    {
-      id: "SFP000006",
-      customer: "Champs",
-      product: "Cameras",
-      items: 150,
-      boxes: 15,
-      status: "Pending",
-      shipments: 0,
-    },
-    {
-      id: "SFP000005",
-      customer: "Makvel",
-      product: "Lenses",
-      items: 10,
-      boxes: 2,
-      status: "Confirmed",
-      shipments: 1,
-    },
-    {
-      id: "SFP000004",
-      customer: "Zoomtron",
-      product: "Tripods",
-      items: 40,
-      boxes: 5,
-      status: "Completed",
-      shipments: 4,
-    },
-    {
-      id: "SFP000003",
-      customer: "Pixco",
-      product: "Lighting Kit",
-      items: 8,
-      boxes: 1,
-      status: "Cancelled",
-      shipments: 0,
-    },
-    {
-      id: "SFP000002",
-      customer: "FocusTech",
-      product: "Microphones",
-      items: 20,
-      boxes: 2,
-      status: "Processing",
-      shipments: 1,
-    },
-    {
-      id: "SFP000001",
-      customer: "Optix",
-      product: "Monitors",
-      items: 5,
-      boxes: 1,
-      status: "Pending",
-      shipments: 0,
-    },
-  ];
+function OrderCardListing({ ordersData, loading, selectedId, setSelectedId }) {
 
   const getStatusBadgeClass = (status) => {
     switch (status.toLowerCase()) {
@@ -79,54 +21,53 @@ function OrderCardListing() {
   };
 
   const OrderCard = ({ data, isSelected, onClick }) => {
-    const { id, customer, product, items, boxes, status, shipments } = data;
+    const { _id, customerId, productInformation, quantity, numberOfBoxes, orderStatus, shipments } = data;
 
     return (
       <div
-        className={`bg-white border rounded-2 p-16 d-flex justify-content-between align-items-start ${
-          isSelected ? "border-blue-10 bg-blue-2 bg-light" : ""
-        }`}
+        className={`bg-white border rounded-2 p-16 d-flex justify-content-between align-items-start ${isSelected ? "border-blue-10 bg-blue-2 bg-light" : ""
+          }`}
         onClick={onClick}
         style={{ cursor: "pointer" }}
       >
         <div>
-          <div className="fw-bold">{id}</div>
-          <div className="text-muted small">{customer}</div>
-          <div className="text-dark">{product}</div>
+          <div className="fw-bold">{"ORD"}</div>
+          <div className="text-muted small">{customerId?.name}</div>
+          <div className="text-dark">{productInformation}</div>
           <div className="text-muted small">
-            {items} items • {boxes} boxes
+            {quantity} items • {numberOfBoxes} boxes
           </div>
         </div>
 
         <div className="text-end">
           <div
             className={`badge ${getStatusBadgeClass(
-              status
+              orderStatus
             )} mb-2 fw-500 text-capitalize`}
           >
-            {status}
+            {orderStatus}
           </div>
-          <div className="text-muted small">Shipments: {shipments}</div>
+          <div className="text-muted small d-flex">Shipments: 0</div>
         </div>
       </div>
     );
   };
 
   return (
-    <div className="bg-white border rounded-2 p-20">
+    <div className="bg-white border rounded-2 p-20" style={{ height: "80vh", overflowY: "auto" }}>
       <div className="mb-24">
         <div className="d-flex gap-2 align-items-center">
           <HiOutlineCube size={20} className="fw-600" />
-          <h5 className="fw-600">Orders ({dummyOrders.length})</h5>
+          <h5 className="fw-600">Orders ({ordersData.length})</h5>
         </div>
       </div>
 
-      {dummyOrders.map((order) => (
-        <div key={order.id} className="mb-16">
+      {ordersData.map((order) => (
+        <div key={order._id} className="mb-16">
           <OrderCard
             data={order}
-            isSelected={selectedId === order.id}
-            onClick={() => setSelectedId(order.id)}
+            isSelected={selectedId === order._id}
+            onClick={() => setSelectedId(order._id)}
           />
         </div>
       ))}
